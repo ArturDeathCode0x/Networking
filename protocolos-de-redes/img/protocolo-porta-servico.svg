@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 690' width='900' height='690' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<style>@keyframes g0{0%,0.00%{opacity:0}0.80%,11.70%{opacity:1}12.50%,100%{opacity:0}}@keyframes p0{0%,0.00%{opacity:0;transform:translateX(0)}0.50%{opacity:1;transform:translateX(0)}11.30%{opacity:1;transform:translateX(420px)}11.90%,100%{opacity:0;transform:translateX(420px)}}.g0{animation:g0 16s ease-in-out infinite;opacity:0}.p0{animation:p0 16s ease-in-out infinite;opacity:0}@keyframes g1{0%,12.50%{opacity:0}13.30%,24.20%{opacity:1}25.00%,100%{opacity:0}}@keyframes p1{0%,12.50%{opacity:0;transform:translateX(0)}13.00%{opacity:1;transform:translateX(0)}23.80%{opacity:1;transform:translateX(420px)}24.40%,100%{opacity:0;transform:translateX(420px)}}.g1{animation:g1 16s ease-in-out infinite;opacity:0}.p1{animation:p1 16s ease-in-out infinite;opacity:0}@keyframes g2{0%,25.00%{opacity:0}25.80%,36.70%{opacity:1}37.50%,100%{opacity:0}}@keyframes p2{0%,25.00%{opacity:0;transform:translateX(0)}25.50%{opacity:1;transform:translateX(0)}36.30%{opacity:1;transform:translateX(420px)}36.90%,100%{opacity:0;transform:translateX(420px)}}.g2{animation:g2 16s ease-in-out infinite;opacity:0}.p2{animation:p2 16s ease-in-out infinite;opacity:0}@keyframes g3{0%,37.50%{opacity:0}38.30%,49.20%{opacity:1}50.00%,100%{opacity:0}}@keyframes p3{0%,37.50%{opacity:0;transform:translateX(0)}38.00%{opacity:1;transform:translateX(0)}48.80%{opacity:1;transform:translateX(420px)}49.40%,100%{opacity:0;transform:translateX(420px)}}.g3{animation:g3 16s ease-in-out infinite;opacity:0}.p3{animation:p3 16s ease-in-out infinite;opacity:0}@keyframes g4{0%,50.00%{opacity:0}50.80%,61.70%{opacity:1}62.50%,100%{opacity:0}}@keyframes p4{0%,50.00%{opacity:0;transform:translateX(0)}50.50%{opacity:1;transform:translateX(0)}61.30%{opacity:1;transform:translateX(420px)}61.90%,100%{opacity:0;transform:translateX(420px)}}.g4{animation:g4 16s ease-in-out infinite;opacity:0}.p4{animation:p4 16s ease-in-out infinite;opacity:0}@keyframes g5{0%,62.50%{opacity:0}63.30%,74.20%{opacity:1}75.00%,100%{opacity:0}}@keyframes p5{0%,62.50%{opacity:0;transform:translateX(0)}63.00%{opacity:1;transform:translateX(0)}73.80%{opacity:1;transform:translateX(420px)}74.40%,100%{opacity:0;transform:translateX(420px)}}.g5{animation:g5 16s ease-in-out infinite;opacity:0}.p5{animation:p5 16s ease-in-out infinite;opacity:0}@keyframes g6{0%,75.00%{opacity:0}75.80%,86.70%{opacity:1}87.50%,100%{opacity:0}}@keyframes p6{0%,75.00%{opacity:0;transform:translateX(0)}75.50%{opacity:1;transform:translateX(0)}86.30%{opacity:1;transform:translateX(420px)}86.90%,100%{opacity:0;transform:translateX(420px)}}.g6{animation:g6 16s ease-in-out infinite;opacity:0}.p6{animation:p6 16s ease-in-out infinite;opacity:0}@keyframes g7{0%,87.50%{opacity:0}88.30%,99.20%{opacity:1}100.00%,100%{opacity:0}}@keyframes p7{0%,87.50%{opacity:0;transform:translateX(0)}88.00%{opacity:1;transform:translateX(0)}98.80%{opacity:1;transform:translateX(420px)}99.40%,100%{opacity:0;transform:translateX(420px)}}.g7{animation:g7 16s ease-in-out infinite;opacity:0}.p7{animation:p7 16s ease-in-out infinite;opacity:0}@keyframes fl{to{stroke-dashoffset:-24}}.fl{animation:fl 1.2s linear infinite}@media (prefers-reduced-motion:reduce){*{animation:none!important}.g0,.g1,.g2,.g3,.g4,.g5,.g6,.g7,.p0,.p1,.p2,.p3,.p4,.p5,.p6,.p7{opacity:0}}</style>
+<defs><linearGradient id='bg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0d1117'/><stop offset='1' stop-color='#111a2b'/></linearGradient></defs>
+<rect width='900' height='690' rx='16' fill='url(#bg)'/>
+<text x='450' y='42' text-anchor='middle' font-size='27' font-weight='700' fill='#fff'>Protocolo → Porta → Serviço</text>
+<text x='450' y='66' text-anchor='middle' font-size='13' fill='#9da7b3'>Cada pacote chega na porta certa e é entregue ao serviço que escuta ali</text>
+<text x='140' y='92' text-anchor='middle' font-size='11' font-weight='700' fill='#6e7681' letter-spacing='2'>PROTOCOLO</text>
+<text x='470' y='92' text-anchor='middle' font-size='11' font-weight='700' fill='#6e7681' letter-spacing='2'>PORTA</text>
+<text x='760' y='92' text-anchor='middle' font-size='11' font-weight='700' fill='#6e7681' letter-spacing='2'>SERVIÇO</text>
+<rect x='30' y='100' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g0' x='30' y='100' width='840' height='60' rx='12' fill='#E53935' fill-opacity='.20' stroke='#E53935' stroke-width='2'/>
+<rect x='44' y='108' width='192' height='44' rx='9' fill='#E53935'/>
+<text x='60' y='130' font-size='20' font-weight='800' fill='#fff'>HTTP</text>
+<text x='60' y='146' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>texto puro</text>
+<line class='fl' x1='240' y1='130' x2='418' y2='130' stroke='#E53935' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='130' x2='652' y2='130' stroke='#E53935' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,130 648,124 648,136' fill='#E53935'/>
+<rect x='420' y='108' width='100' height='44' rx='22' fill='#0d1117' stroke='#E53935' stroke-width='3'/>
+<text x='470' y='138' text-anchor='middle' font-size='24' font-weight='800' fill='#E53935'>80</text>
+<rect x='662' y='108' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='127' font-size='13' font-weight='700' fill='#e6edf3'>Sites e APIs</text>
+<text x='676' y='143' font-size='11' fill='#9da7b3'>Apache • Nginx</text>
+<g class='p0'><circle cx='240' cy='130' r='11' fill='#E53935' fill-opacity='.35'/><circle cx='240' cy='130' r='6' fill='#fff'/></g>
+<rect x='30' y='168' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g1' x='30' y='168' width='840' height='60' rx='12' fill='#43A047' fill-opacity='.20' stroke='#43A047' stroke-width='2'/>
+<rect x='44' y='176' width='192' height='44' rx='9' fill='#43A047'/>
+<text x='60' y='198' font-size='20' font-weight='800' fill='#fff'>HTTPS</text>
+<text x='60' y='214' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>criptografado</text>
+<line class='fl' x1='240' y1='198' x2='418' y2='198' stroke='#43A047' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='198' x2='652' y2='198' stroke='#43A047' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,198 648,192 648,204' fill='#43A047'/>
+<rect x='420' y='176' width='100' height='44' rx='22' fill='#0d1117' stroke='#43A047' stroke-width='3'/>
+<text x='470' y='206' text-anchor='middle' font-size='24' font-weight='800' fill='#43A047'>443</text>
+<rect x='662' y='176' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='195' font-size='13' font-weight='700' fill='#e6edf3'>Sites e APIs seguros</text>
+<text x='676' y='211' font-size='11' fill='#9da7b3'>Nginx • Cloudflare</text>
+<g class='p1'><circle cx='240' cy='198' r='11' fill='#43A047' fill-opacity='.35'/><circle cx='240' cy='198' r='6' fill='#fff'/></g>
+<rect x='30' y='236' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g2' x='30' y='236' width='840' height='60' rx='12' fill='#1E88E5' fill-opacity='.20' stroke='#1E88E5' stroke-width='2'/>
+<rect x='44' y='244' width='192' height='44' rx='9' fill='#1E88E5'/>
+<text x='60' y='266' font-size='20' font-weight='800' fill='#fff'>SSH</text>
+<text x='60' y='282' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>criptografado</text>
+<line class='fl' x1='240' y1='266' x2='418' y2='266' stroke='#1E88E5' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='266' x2='652' y2='266' stroke='#1E88E5' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,266 648,260 648,272' fill='#1E88E5'/>
+<rect x='420' y='244' width='100' height='44' rx='22' fill='#0d1117' stroke='#1E88E5' stroke-width='3'/>
+<text x='470' y='274' text-anchor='middle' font-size='24' font-weight='800' fill='#1E88E5'>22</text>
+<rect x='662' y='244' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='263' font-size='13' font-weight='700' fill='#e6edf3'>Terminal remoto seguro</text>
+<text x='676' y='279' font-size='11' fill='#9da7b3'>OpenSSH</text>
+<g class='p2'><circle cx='240' cy='266' r='11' fill='#1E88E5' fill-opacity='.35'/><circle cx='240' cy='266' r='6' fill='#fff'/></g>
+<rect x='30' y='304' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g3' x='30' y='304' width='840' height='60' rx='12' fill='#FB8C00' fill-opacity='.20' stroke='#FB8C00' stroke-width='2'/>
+<rect x='44' y='312' width='192' height='44' rx='9' fill='#FB8C00'/>
+<text x='60' y='334' font-size='20' font-weight='800' fill='#fff'>FTP</text>
+<text x='60' y='350' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>texto puro</text>
+<line class='fl' x1='240' y1='334' x2='418' y2='334' stroke='#FB8C00' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='334' x2='652' y2='334' stroke='#FB8C00' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,334 648,328 648,340' fill='#FB8C00'/>
+<rect x='420' y='312' width='100' height='44' rx='22' fill='#0d1117' stroke='#FB8C00' stroke-width='3'/>
+<text x='470' y='342' text-anchor='middle' font-size='24' font-weight='800' fill='#FB8C00'>21</text>
+<rect x='662' y='312' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='331' font-size='13' font-weight='700' fill='#e6edf3'>Envio de arquivos</text>
+<text x='676' y='347' font-size='11' fill='#9da7b3'>vsftpd • FileZilla</text>
+<g class='p3'><circle cx='240' cy='334' r='11' fill='#FB8C00' fill-opacity='.35'/><circle cx='240' cy='334' r='6' fill='#fff'/></g>
+<rect x='30' y='372' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g4' x='30' y='372' width='840' height='60' rx='12' fill='#00ACC1' fill-opacity='.20' stroke='#00ACC1' stroke-width='2'/>
+<rect x='44' y='380' width='192' height='44' rx='9' fill='#00ACC1'/>
+<text x='60' y='402' font-size='20' font-weight='800' fill='#fff'>DNS</text>
+<text x='60' y='418' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>texto puro</text>
+<line class='fl' x1='240' y1='402' x2='418' y2='402' stroke='#00ACC1' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='402' x2='652' y2='402' stroke='#00ACC1' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,402 648,396 648,408' fill='#00ACC1'/>
+<rect x='420' y='380' width='100' height='44' rx='22' fill='#0d1117' stroke='#00ACC1' stroke-width='3'/>
+<text x='470' y='410' text-anchor='middle' font-size='24' font-weight='800' fill='#00ACC1'>53</text>
+<rect x='662' y='380' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='399' font-size='13' font-weight='700' fill='#e6edf3'>Nome de site em IP</text>
+<text x='676' y='415' font-size='11' fill='#9da7b3'>BIND • Unbound</text>
+<g class='p4'><circle cx='240' cy='402' r='11' fill='#00ACC1' fill-opacity='.35'/><circle cx='240' cy='402' r='6' fill='#fff'/></g>
+<rect x='30' y='440' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g5' x='30' y='440' width='840' height='60' rx='12' fill='#8E24AA' fill-opacity='.20' stroke='#8E24AA' stroke-width='2'/>
+<rect x='44' y='448' width='192' height='44' rx='9' fill='#8E24AA'/>
+<text x='60' y='470' font-size='20' font-weight='800' fill='#fff'>SMTP</text>
+<text x='60' y='486' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>TLS opcional</text>
+<line class='fl' x1='240' y1='470' x2='418' y2='470' stroke='#8E24AA' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='470' x2='652' y2='470' stroke='#8E24AA' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,470 648,464 648,476' fill='#8E24AA'/>
+<rect x='420' y='448' width='100' height='44' rx='22' fill='#0d1117' stroke='#8E24AA' stroke-width='3'/>
+<text x='470' y='478' text-anchor='middle' font-size='24' font-weight='800' fill='#8E24AA'>25</text>
+<rect x='662' y='448' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='467' font-size='13' font-weight='700' fill='#e6edf3'>Envio de e-mail</text>
+<text x='676' y='483' font-size='11' fill='#9da7b3'>Postfix • Exim</text>
+<g class='p5'><circle cx='240' cy='470' r='11' fill='#8E24AA' fill-opacity='.35'/><circle cx='240' cy='470' r='6' fill='#fff'/></g>
+<rect x='30' y='508' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g6' x='30' y='508' width='840' height='60' rx='12' fill='#FDD835' fill-opacity='.20' stroke='#FDD835' stroke-width='2'/>
+<rect x='44' y='516' width='192' height='44' rx='9' fill='#FDD835'/>
+<text x='60' y='538' font-size='20' font-weight='800' fill='#222'>SMB</text>
+<text x='60' y='554' font-size='11' font-weight='600' fill='#222' fill-opacity='.92'>depende da versão</text>
+<line class='fl' x1='240' y1='538' x2='418' y2='538' stroke='#FDD835' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='538' x2='652' y2='538' stroke='#FDD835' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,538 648,532 648,544' fill='#FDD835'/>
+<rect x='420' y='516' width='100' height='44' rx='22' fill='#0d1117' stroke='#FDD835' stroke-width='3'/>
+<text x='470' y='546' text-anchor='middle' font-size='24' font-weight='800' fill='#FDD835'>445</text>
+<rect x='662' y='516' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='535' font-size='13' font-weight='700' fill='#e6edf3'>Pastas e impressoras</text>
+<text x='676' y='551' font-size='11' fill='#9da7b3'>Windows • Samba</text>
+<g class='p6'><circle cx='240' cy='538' r='11' fill='#FDD835' fill-opacity='.35'/><circle cx='240' cy='538' r='6' fill='#fff'/></g>
+<rect x='30' y='576' width='840' height='60' rx='12' fill='#161b22' stroke='#30363d'/>
+<rect class='g7' x='30' y='576' width='840' height='60' rx='12' fill='#EC407A' fill-opacity='.20' stroke='#EC407A' stroke-width='2'/>
+<rect x='44' y='584' width='192' height='44' rx='9' fill='#EC407A'/>
+<text x='60' y='606' font-size='20' font-weight='800' fill='#fff'>RDP</text>
+<text x='60' y='622' font-size='11' font-weight='600' fill='#fff' fill-opacity='.92'>criptografado</text>
+<line class='fl' x1='240' y1='606' x2='418' y2='606' stroke='#EC407A' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<line class='fl' x1='522' y1='606' x2='652' y2='606' stroke='#EC407A' stroke-width='3' stroke-dasharray='8 4' stroke-opacity='.6'/>
+<polygon points='660,606 648,600 648,612' fill='#EC407A'/>
+<rect x='420' y='584' width='100' height='44' rx='22' fill='#0d1117' stroke='#EC407A' stroke-width='3'/>
+<text x='470' y='614' text-anchor='middle' font-size='24' font-weight='800' fill='#EC407A'>3389</text>
+<rect x='662' y='584' width='194' height='44' rx='9' fill='#0d1117' stroke='#30363d'/>
+<text x='676' y='603' font-size='13' font-weight='700' fill='#e6edf3'>Área de trabalho remota</text>
+<text x='676' y='619' font-size='11' fill='#9da7b3'>mstsc • Remmina</text>
+<g class='p7'><circle cx='240' cy='606' r='11' fill='#EC407A' fill-opacity='.35'/><circle cx='240' cy='606' r='6' fill='#fff'/></g>
+<text x='450' y='674' text-anchor='middle' font-size='12' fill='#6e7681'>Portas padrão: a configuração pode variar. Texto puro = qualquer pessoa no caminho consegue ler.</text>
+</svg>

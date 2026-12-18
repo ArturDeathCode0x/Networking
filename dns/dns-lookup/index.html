@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+  DEATHCODE DNS LOOKUP
+  Ferramenta educacional para consultar registros DNS de um domínio.
+=====================================================================
+
+  O QUE ESTE ARQUIVO FAZ
+  Você digita um domínio (ex.: exemplo.com), marca os tipos de registro
+  que quer ver (A, MX, TXT...) e a página mostra o que o DNS responde.
+
+  COMO FUNCIONA, EM 5 PASSOS
+  1. O JavaScript limpa e valida o domínio digitado.
+  2. Para cada tipo de registro marcado, ele faz uma consulta HTTPS ao
+     resolvedor público dns.google (isso se chama DNS over HTTPS, ou DoH).
+  3. O dns.google percorre a hierarquia do DNS por nós:
+     servidor raiz, depois servidor do TLD (.com, .br...), depois o
+     servidor autoritativo do domínio.
+  4. Ele devolve a resposta em JSON, com os campos Status, Answer,
+     Authority e Additional.
+  5. A página junta as respostas, tira as repetidas e desenha as tabelas.
+
+  POR QUE NÃO PRECISA DE SERVIDOR PRÓPRIO
+  A consulta sai direto do navegador, então este arquivo pode ficar
+  em qualquer hospedagem, inclusive o GitHub Pages.
+
+  ORGANIZAÇÃO DO ARQUIVO
+  - HTML:       a estrutura da página
+  - CSS:        o visual (tema verde, estilo terminal)
+  - JavaScript: toda a lógica, dividida em seções numeradas
+
+  Guia completo sobre como o DNS funciona: veja o README.md.
+-->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta de registros DNS (A, AAAA, MX, NS, TXT, CNAME, SOA, CAA, SRV) usando DNS over HTTPS.">
+
+    <title>DeathCode | DNS Lookup</title>
+
+    <style>
+        /* ============================================================
+           CSS: o visual da página
+           ============================================================ */
+
+        /* Cores do tema em um só lugar. Para mudar o visual,
+           basta trocar estes valores. */
+        :root {
+            --background: #080c0a;
+            --panel: #101713;
+            --border: #20372a;
+            --green: #00ff88;
+            --text: #d5e5da;
+            --muted: #81958a;
+            --red: #ff5555;
+        }
+
+        /* Reset: remove margens padrão e faz o padding contar
+           dentro da largura dos elementos. */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: "Courier New", monospace;
+            min-height: 100vh;
+        }
+
+        /* Cabeçalho: logo à esquerda e selo de status à direita */
+        header {
+            padding: 25px 8%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: var(--green);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            color: var(--green);
+            font-size: 12px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            color: var(--green);
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .intro p {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* "Painel": a caixa escura que agrupa cada parte da página */
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h2, legend {
+            font-size: 17px;
+            color: var(--green);
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        fieldset {
+            border: 0;
+        }
+
+        legend {
+            padding: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--muted);
+        }
+
+        /* Campo de domínio e botão lado a lado */
+        .search {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            background: #080e0a;
+            border: 1px solid var(--border);
+            color: var(--green);
+            padding: 14px;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--green);
+        }
+
+        button {
+            background: var(--green);
+            color: #061009;
+            border: none;
+            padding: 14px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #7dffbb;
+        }
+
+        /* Botão desativado enquanto a consulta está em andamento */
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        /* Botões pequenos (Marcar todos, Limpar, Copiar JSON) */
+        button.secondary {
+            background: transparent;
+            color: var(--green);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+
+        button.secondary:hover {
+            border-color: var(--green);
+            background: #0b120e;
+        }
+
+        /* Contorno visível ao navegar pelo teclado (acessibilidade) */
+        :focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 2px;
+        }
+
+        /* Grade com as caixas de seleção dos tipos de registro */
+        .types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 12px;
+        }
+
+        .type-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 0;
+            background: #080e0a;
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 5px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .type-option input {
+            flex: none;
+            accent-color: var(--green);
+        }
+
+        .type-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .results-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .results-head h2 {
+            margin-bottom: 0;
+        }
+
+        /* Mensagem de status: neutra, de erro (vermelho) ou de sucesso (verde) */
+        .message {
+            color: var(--muted);
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: var(--red);
+        }
+
+        .success {
+            color: var(--green);
+        }
+
+        .result-section {
+            margin-top: 25px;
+        }
+
+        .result-section h3 {
+            color: var(--green);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .count {
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        /* Rolagem horizontal em telas pequenas, para a tabela não estourar */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            overflow-wrap: anywhere; /* quebra textos longos, como TXT */
+        }
+
+        th {
+            color: var(--green);
+            background: #0b120e;
+        }
+
+        td {
+            color: var(--text);
+        }
+
+        td.type-cell {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 12px 0;
+        }
+
+        /* Classe usada pelo JavaScript para esconder elementos */
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            line-height: 1.6;
+        }
+
+        /* Ajustes para celular */
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            main {
+                margin-top: 30px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .search {
+                flex-direction: column;
+            }
+
+            .search button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================================================================
+     HTML: a estrutura da página
+     ================================================================ -->
+
+<header>
+    <div class="logo">[ DEATHCODE ]</div>
+    <div class="status-badge">● DNS TOOL ONLINE</div>
+</header>
+
+<main>
+
+    <section class="intro">
+        <h1>DNS Lookup</h1>
+
+        <p>
+            Ferramenta de análise e consulta de registros DNS.
+            Pesquise informações públicas de um domínio
+            utilizando DNS over HTTPS.
+        </p>
+    </section>
+
+    <!--
+        O formulário envolve o campo de domínio e os tipos de registro.
+        Com um form de verdade, apertar Enter no campo já envia a consulta
+        (o JavaScript captura o evento "submit" mais abaixo).
+        O atributo novalidate desliga a validação do navegador, porque
+        a validação do domínio é feita pelo nosso código.
+    -->
+    <form id="lookupForm" novalidate>
+
+        <!-- Painel 1: o domínio que será consultado -->
+        <section class="panel">
+
+            <h2>// DOMAIN TARGET</h2>
+
+            <label for="domain">Digite o domínio:</label>
+
+            <div class="search">
+                <input
+                    type="text"
+                    id="domain"
+                    placeholder="exemplo.com"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    maxlength="300"
+                >
+
+                <button type="submit" id="searchButton">
+                    CONSULTAR
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Painel 2: tipos de registro.
+             As caixas de seleção são criadas pelo JavaScript
+             (função buildTypeOptions), para não repetir HTML. -->
+        <section class="panel">
+
+            <fieldset>
+                <legend>// RECORD TYPES</legend>
+
+                <div class="types" id="types"></div>
+
+                <div class="type-actions">
+                    <button type="button" class="secondary" id="selectAll">Marcar todos</button>
+                    <button type="button" class="secondary" id="selectNone">Limpar</button>
+                </div>
+            </fieldset>
+
+        </section>
+
+    </form>
+
+    <!-- Painel 3: resultados -->
+    <section class="panel">
+
+        <div class="results-head">
+            <h2>// SCAN RESULTS</h2>
+            <button type="button" class="secondary hidden" id="copyButton">Copiar JSON</button>
+        </div>
+
+        <!-- role="status" e aria-live avisam leitores de tela
+             quando a mensagem muda -->
+        <div id="status" class="message" role="status" aria-live="polite">
+            Aguardando consulta...
+        </div>
+
+        <!--
+            As três seções espelham os três blocos de uma resposta DNS:
+            ANSWER     = a resposta direta à pergunta feita
+            AUTHORITY  = quem é autoridade na zona (registros NS ou SOA)
+            ADDITIONAL = dados extras úteis (por exemplo, IPs dos servidores NS)
+        -->
+        <div id="results" class="hidden">
+
+            <div class="result-section">
+                <h3>[ ANSWER ] <span class="count" id="answerCount"></span></h3>
+                <div id="answer"></div>
+            </div>
+
+            <div class="result-section">
+                <h3>[ AUTHORITY ] <span class="count" id="authorityCount"></span></h3>
+                <div id="authority"></div>
+            </div>
+
+            <div class="result-section">
+                <h3>[ ADDITIONAL ] <span class="count" id="additionalCount"></span></h3>
+                <div id="additional"></div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    DEATHCODE DNS LOOKUP | Educational Cybersecurity Project<br>
+    As consultas são feitas pelo seu navegador ao resolvedor público dns.google.
+</footer>
+
+<script>
+"use strict"; // modo estrito: o JavaScript avisa de erros comuns
+
+/* ====================================================================
+   JAVASCRIPT: a lógica da ferramenta
+
+   Seções:
+   1. Configuração
+   2. Elementos da página
+   3. Tipos de registro (interface)
+   4. Domínio: normalizar e validar
+   5. Consulta DNS (DNS over HTTPS)
+   6. Tratamento dos registros
+   7. Desenho das tabelas
+   8. Fluxo principal
+   9. Copiar JSON
+   10. Eventos
+   ==================================================================== */
+
+
+/* ---------- 1. Configuração ---------- */
+
+// Endereço da API JSON do Google Public DNS.
+// DNS over HTTPS (DoH) é o DNS dentro de uma conexão HTTPS (porta 443):
+// a consulta viaja criptografada, ao contrário do DNS tradicional (porta 53),
+// que vai em texto puro.
+const DNS_API = "https://dns.google/resolve";
+
+// Tempo máximo de espera por consulta, em milissegundos.
+// Sem isso, uma rede travada deixaria o botão "CONSULTANDO..." para sempre.
+const TIMEOUT_MS = 8000;
+
+// Tipos de registro que aparecem como caixas de seleção.
+const SELECTABLE_TYPES = ["A", "AAAA", "MX", "NS", "TXT", "CNAME", "SOA", "CAA", "SRV"];
+
+// Os que já vêm marcados na primeira abertura da página.
+const DEFAULT_TYPES = ["A", "AAAA", "MX", "NS"];
+
+// Explicação curta de cada tipo. Aparece ao passar o mouse sobre a caixa.
+const TYPE_INFO = {
+    A:     "Endereço IPv4 do domínio",
+    AAAA:  "Endereço IPv6 do domínio",
+    MX:    "Servidores de e-mail (menor número = maior prioridade)",
+    NS:    "Servidores DNS que mandam na zona do domínio",
+    TXT:   "Texto livre: SPF, DKIM, DMARC e verificações de domínio",
+    CNAME: "Apelido: aponta um nome para outro nome",
+    SOA:   "Dados administrativos da zona (serial e tempos de cache)",
+    CAA:   "Quais autoridades podem emitir certificados do domínio",
+    SRV:   "Localiza um serviço (prioridade, peso, porta e servidor)"
+};
+
+// A resposta da API traz o tipo como NÚMERO (definido nos padrões do DNS).
+// Esta tabela traduz o número para o nome. A ordem dos itens também
+// define a ordem em que os registros aparecem nas tabelas.
+const RECORD_TYPES = {
+    1: "A",
+    28: "AAAA",
+    5: "CNAME",
+    15: "MX",
+    2: "NS",
+    6: "SOA",
+    16: "TXT",
+    33: "SRV",
+    257: "CAA",
+    12: "PTR"
+};
+const TYPE_ORDER = Object.values(RECORD_TYPES);
+
+
+/* ---------- 2. Elementos da página ---------- */
+
+// Guardamos as referências uma vez, para não procurar no HTML toda hora.
+const form = document.getElementById("lookupForm");
+const domainInput = document.getElementById("domain");
+const searchButton = document.getElementById("searchButton");
+const statusEl = document.getElementById("status");
+const resultsEl = document.getElementById("results");
+const copyButton = document.getElementById("copyButton");
+const typesEl = document.getElementById("types");
+
+// Contador de consultas. Se o usuário clicar em "Consultar" duas vezes
+// seguidas, só a resposta da consulta mais recente é exibida.
+let currentRun = 0;
+
+// Último resultado exibido, usado pelo botão "Copiar JSON".
+let lastResult = null;
+
+
+/* ---------- 3. Tipos de registro (interface) ---------- */
+
+// Cria uma caixa de seleção para cada tipo da lista SELECTABLE_TYPES.
+function buildTypeOptions() {
+    SELECTABLE_TYPES.forEach(type => {
+        const label = document.createElement("label");
+        label.className = "type-option";
+        label.title = TYPE_INFO[type]; // dica ao passar o mouse
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = type;
+        checkbox.checked = DEFAULT_TYPES.includes(type);
+
+        label.append(checkbox, type);
+        typesEl.appendChild(label);
+    });
+}
+
+// Marca ou desmarca todas as caixas (botões "Marcar todos" e "Limpar").
+function setAllTypes(checked) {
+    typesEl.querySelectorAll("input").forEach(input => {
+        input.checked = checked;
+    });
+}
+
+// Devolve a lista dos tipos marcados, por exemplo ["A", "MX"].
+function selectedTypes() {
+    return Array.from(typesEl.querySelectorAll("input:checked")).map(input => input.value);
+}
+
+
+/* ---------- 4. Domínio: normalizar e validar ---------- */
+
+// Limpa o que o usuário digitou até sobrar só o nome do domínio.
+// Aceita o que costuma ser colado:
+//   "https://Exemplo.com:443/pagina?x=1"  ->  "exemplo.com"
+//   "usuario@exemplo.com"                 ->  "exemplo.com"
+//   "exemplo.com."                        ->  "exemplo.com"
+function normalizeDomain(raw) {
+    let value = raw.trim().toLowerCase(); // DNS não diferencia maiúsculas
+
+    value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//, ""); // remove "https://"
+    value = value.split(/[\/?#]/)[0];                       // remove caminho, query e hash
+    value = value.replace(/^.*@/, "");                      // remove "usuario@"
+    value = value.replace(/:\d+$/, "");                     // remove ":porta"
+    value = value.replace(/\.$/, "");                       // remove o ponto final (raiz)
+
+    try {
+        // O DNS só usa letras ASCII. Nomes com acento (ex.: pãodequeijo.com.br)
+        // são convertidos para "punycode" (ex.: xn--pododequeijo-...).
+        // O objeto URL do navegador faz essa conversão sozinho.
+        value = new URL("http://" + value).hostname;
+    } catch {
+        // Se não for possível converter, mantém o texto como está;
+        // a validação abaixo recusa se for inválido.
+    }
+
+    return value.replace(/\.$/, "");
+}
+
+// Regras de um nome de domínio:
+//   - no máximo 253 caracteres no total;
+//   - pelo menos dois rótulos (as partes separadas por ponto, ex.: exemplo + com);
+//   - cada rótulo tem de 1 a 63 caracteres;
+//   - só letras, números e hífen (o hífen não pode ficar nas pontas).
+// Também permitimos "_", porque nomes como _dmarc.google.com e _sip._tcp.exemplo.com
+// são usados em registros reais (DMARC, DKIM, SRV).
+function isValidDomain(domain) {
+    if (!domain || domain.length > 253) {
+        return false;
+    }
+
+    const labels = domain.split(".");
+
+    if (labels.length < 2) {
+        return false;
+    }
+
+    return labels.every(label =>
+        label.length >= 1 &&
+        label.length <= 63 &&
+        /^[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?$/.test(label)
+    );
+}
+
+
+/* ---------- 5. Consulta DNS (DNS over HTTPS) ---------- */
+
+// Faz UMA consulta (um tipo de registro) e devolve os três blocos da resposta.
+// Exemplo de URL gerada: https://dns.google/resolve?name=exemplo.com&type=MX
+async function queryDNS(domain, type) {
+    const url = new URL(DNS_API);
+    url.searchParams.set("name", domain);
+    url.searchParams.set("type", type);
+
+    const response = await fetch(url, {
+        headers: { Accept: "application/dns-json" },
+        signal: AbortSignal.timeout(TIMEOUT_MS) // cancela se passar do tempo
+    });
+
+    if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    // O campo "Status" é o código de resposta do DNS:
+    //   0 = NOERROR   (deu certo; a resposta pode vir vazia se não houver
+    //                  registro daquele tipo)
+    //   2 = SERVFAIL  (o servidor falhou ao resolver)
+    //   3 = NXDOMAIN  (o domínio NÃO EXISTE)
+    //   5 = REFUSED   (o servidor se recusou a responder)
+    //
+    // SERVFAIL e REFUSED são falhas de verdade e viram erro.
+    // NXDOMAIN NÃO é erro de rede: é uma resposta válida que significa
+    // "esse nome não existe". Por isso só o marcamos e deixamos quem
+    // chamou decidir o que mostrar.
+    if (data.Status === 2 || data.Status === 5) {
+        throw new Error("falha na resolução (status " + data.Status + ")");
+    }
+
+    return {
+        nxdomain: data.Status === 3,
+        answer: data.Answer || [],         // resposta direta
+        authority: data.Authority || [],   // quem é autoridade na zona
+        additional: data.Additional || []  // dados extras
+    };
+}
+
+
+/* ---------- 6. Tratamento dos registros ---------- */
+
+// Converte o número do tipo (ex.: 15) no nome (ex.: "MX").
+// Se for um tipo desconhecido, mostra o próprio número.
+function typeName(record) {
+    return RECORD_TYPES[record.type] || String(record.type);
+}
+
+// Remove registros repetidos. Acontece, por exemplo, quando um domínio tem
+// CNAME: as consultas de A e de AAAA devolvem o mesmo CNAME nas duas.
+// A "chave" de um registro é: nome + tipo + dado.
+function unique(records) {
+    const seen = new Set();
+
+    return records.filter(record => {
+        const key = [record.name, record.type, record.data].join("|");
+
+        if (seen.has(key)) {
+            return false; // já vimos este, descarta
+        }
+
+        seen.add(key);
+        return true;
+    });
+}
+
+// Ordena por tipo (A, AAAA, CNAME, MX...) e, dentro do tipo, pelo dado.
+// numeric: true faz "10 mail" vir antes de "20 mail" (ordem numérica,
+// útil para a prioridade dos registros MX).
+function sortRecords(records) {
+    const rank = record => {
+        const index = TYPE_ORDER.indexOf(typeName(record));
+        return index === -1 ? TYPE_ORDER.length : index; // desconhecidos vão pro fim
+    };
+
+    return records.slice().sort((a, b) =>
+        rank(a) - rank(b) ||
+        String(a.data).localeCompare(String(b.data), undefined, { numeric: true })
+    );
+}
+
+// Atalho: primeiro remove repetidos, depois ordena.
+const prepare = records => sortRecords(unique(records));
+
+
+/* ---------- 7. Desenho das tabelas ---------- */
+
+// IMPORTANTE (segurança): todo texto é inserido com "textContent",
+// nunca com "innerHTML". Os registros DNS vêm de terceiros: um registro
+// TXT pode conter qualquer texto, inclusive código HTML com uma tag de script.
+// Com innerHTML esse código seria executado na sua página (ataque XSS).
+// Com textContent ele aparece apenas como texto.
+
+// Monta uma tabela com NAME, TYPE, TTL e DATA. Se não houver registros,
+// devolve uma mensagem avisando.
+function createTable(records) {
+    if (records.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "Nenhum registro retornado.";
+        return empty;
+    }
+
+    const container = document.createElement("div");
+    container.className = "table-container";
+
+    const table = document.createElement("table");
+
+    // Cabeçalho da tabela
+    const headerRow = table.createTHead().insertRow();
+    ["NAME", "TYPE", "TTL", "DATA"].forEach(title => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = title;
+        headerRow.appendChild(th);
+    });
+
+    // Uma linha para cada registro.
+    //   NAME = nome do registro
+    //   TYPE = tipo (A, MX...)
+    //   TTL  = por quantos segundos o registro pode ficar em cache
+    //   DATA = o conteúdo (IP, servidor de e-mail, texto...)
+    const tbody = table.createTBody();
+
+    records.forEach(record => {
+        const row = tbody.insertRow();
+
+        const cells = [
+            [record.name || "-", ""],
+            [typeName(record), "type-cell"],
+            [record.TTL ?? "-", ""],
+            [record.data || "-", ""]
+        ];
+
+        cells.forEach(([value, className]) => {
+            const td = row.insertCell();
+            td.textContent = value;
+            if (className) {
+                td.className = className;
+            }
+        });
+    });
+
+    container.appendChild(table);
+    return container;
+}
+
+// Preenche uma das três seções (answer, authority ou additional)
+// com a tabela e mostra quantos registros ela tem.
+function renderSection(id, records) {
+    document.getElementById(id).replaceChildren(createTable(records));
+    document.getElementById(id + "Count").textContent = "(" + records.length + ")";
+}
+
+// Mostra uma mensagem de status. "kind" pode ser "error", "success" ou vazio.
+function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = "message" + (kind ? " " + kind : "");
+}
+
+
+/* ---------- 8. Fluxo principal ---------- */
+
+// Roda quando o usuário envia o formulário. Passo a passo:
+//   1. limpa o domínio e valida;
+//   2. dispara uma consulta para cada tipo marcado, todas ao mesmo tempo;
+//   3. junta as respostas, remove repetidas e ordena;
+//   4. desenha as tabelas e escolhe a mensagem de status.
+async function lookupDNS() {
+    // Número desta consulta (veja "currentRun" na seção 2).
+    const run = ++currentRun;
+
+    const domain = normalizeDomain(domainInput.value);
+    const types = selectedTypes();
+
+    // Esconde o resultado anterior enquanto prepara o novo.
+    resultsEl.classList.add("hidden");
+    copyButton.classList.add("hidden");
+    lastResult = null;
+
+    // Validações antes de gastar rede.
+    if (!isValidDomain(domain)) {
+        setStatus("Erro: informe um domínio válido (ex.: exemplo.com).", "error");
+        return;
+    }
+
+    if (types.length === 0) {
+        setStatus("Selecione pelo menos um tipo de registro.", "error");
+        return;
+    }
+
+    // Mostra no campo o domínio já limpo, para o usuário ver o que foi consultado.
+    domainInput.value = domain;
+    searchButton.disabled = true;
+    searchButton.textContent = "CONSULTANDO...";
+    setStatus("Consultando " + domain + "...");
+
+    try {
+        // Promise.allSettled dispara todas as consultas em paralelo e espera
+        // TODAS terminarem, mesmo que algumas falhem. Assim, se só o TXT der
+        // erro, ainda mostramos os outros tipos.
+        const settled = await Promise.allSettled(types.map(type => queryDNS(domain, type)));
+
+        // Se o usuário já iniciou outra consulta, esta resposta é antiga: ignora.
+        if (run !== currentRun) {
+            return;
+        }
+
+        const answer = [];
+        const authority = [];
+        const additional = [];
+        const failedTypes = [];
+        let succeeded = 0;
+        let nxdomains = 0;
+
+        // Junta os resultados de todas as consultas que funcionaram.
+        settled.forEach((result, index) => {
+            if (result.status === "rejected") {
+                failedTypes.push(types[index]);
+                return;
+            }
+
+            succeeded++;
+
+            if (result.value.nxdomain) {
+                nxdomains++;
+            }
+
+            answer.push(...result.value.answer);
+            authority.push(...result.value.authority);
+            additional.push(...result.value.additional);
+        });
+
+        // Nenhuma consulta funcionou: provavelmente problema de rede.
+        if (succeeded === 0) {
+            setStatus("Não foi possível consultar o DNS. Verifique sua conexão e tente de novo.", "error");
+            return;
+        }
+
+        const finalAnswer = prepare(answer);
+        const finalAuthority = prepare(authority);
+        const finalAdditional = prepare(additional);
+
+        renderSection("answer", finalAnswer);
+        renderSection("authority", finalAuthority);
+        renderSection("additional", finalAdditional);
+        resultsEl.classList.remove("hidden");
+
+        // Guarda o resultado para o botão "Copiar JSON".
+        lastResult = {
+            domain,
+            types,
+            answer: finalAnswer,
+            authority: finalAuthority,
+            additional: finalAdditional
+        };
+        copyButton.classList.remove("hidden");
+
+        // Escolhe a mensagem de status:
+        //   - todas as consultas deram NXDOMAIN -> o domínio não existe;
+        //   - alguma falhou                     -> avisa quais tipos falharam;
+        //   - senão                             -> sucesso.
+        if (nxdomains === succeeded) {
+            setStatus("O domínio " + domain + " não existe (NXDOMAIN).", "error");
+        } else if (failedTypes.length > 0) {
+            setStatus(
+                "Consulta concluída com falha em: " + failedTypes.join(", ") +
+                ". Os demais tipos foram retornados.",
+                "error"
+            );
+        } else {
+            setStatus(
+                "Consulta concluída: " + types.length + " tipo(s), " +
+                finalAnswer.length + " registro(s) na resposta.",
+                "success"
+            );
+        }
+
+    } catch (error) {
+        if (run === currentRun) {
+            setStatus("Erro: " + error.message, "error");
+        }
+    } finally {
+        // Executa sempre, com sucesso ou erro: libera o botão de novo
+        // (só se esta ainda for a consulta mais recente).
+        if (run === currentRun) {
+            searchButton.disabled = false;
+            searchButton.textContent = "CONSULTAR";
+        }
+    }
+}
+
+
+/* ---------- 9. Copiar JSON ---------- */
+
+// Copia o último resultado, em JSON formatado, para a área de transferência.
+// Útil para colar em relatórios ou anotações.
+async function copyJSON() {
+    if (!lastResult) {
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(JSON.stringify(lastResult, null, 2));
+        copyButton.textContent = "Copiado!";
+    } catch {
+        copyButton.textContent = "Não foi possível copiar";
+    }
+
+    // Depois de 1,8 segundo o botão volta ao texto original.
+    setTimeout(() => {
+        copyButton.textContent = "Copiar JSON";
+    }, 1800);
+}
+
+
+/* ---------- 10. Eventos ---------- */
+
+// Cria as caixas de seleção ao abrir a página.
+buildTypeOptions();
+
+// O "submit" acontece ao clicar em CONSULTAR ou apertar Enter no campo.
+// preventDefault() impede o navegador de recarregar a página.
+form.addEventListener("submit", event => {
+    event.preventDefault();
+    lookupDNS();
+});
+
+document.getElementById("selectAll").addEventListener("click", () => setAllTypes(true));
+document.getElementById("selectNone").addEventListener("click", () => setAllTypes(false));
+copyButton.addEventListener("click", copyJSON);
+</script>
+
+</body>
+</html>
